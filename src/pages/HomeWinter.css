@@ -1,0 +1,94 @@
+/* Сезонное оформление ограничено главной страницей. */
+.lg-page.hp-winter {
+  --winter-bulb: #ffe2a1;
+  --winter-wire: #759b9270;
+  background: radial-gradient(ellipse at 86% 0%, #d7eee8, transparent 56%),
+    linear-gradient(135deg, #e1edf6, #f8faf8 55%, #deebe9);
+}
+[data-theme="dark"] .lg-page.hp-winter {
+  --winter-bulb: #ffda92;
+  --winter-wire: #95b9ac50;
+  background: radial-gradient(ellipse at 85% 0%, #173735, transparent 58%),
+    linear-gradient(135deg, #101b2c, #111b22 60%, #102522);
+}
+
+.hp-winter .lg-header {
+  padding-right: clamp(125px, 14vw, 215px);
+}
+.hp-winter .lg-header::before,
+.hp-winter .lg-header::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+.hp-winter .lg-header::before {
+  inset: 0 0 auto;
+  height: 13px;
+  background:
+    radial-gradient(ellipse 2px 3px at 50% 8px, #fff6d8 36%, var(--winter-bulb) 90%, transparent) 0 0 / 84px 13px repeat-x,
+    radial-gradient(ellipse 7px 5px at 50% 8px, #ffdb8d70, transparent) 0 0 / 84px 13px repeat-x,
+    radial-gradient(ellipse 48px 11px at 50% -4px, transparent 92%, var(--winter-wire) 98%, transparent) 0 0 / 84px 13px repeat-x;
+}
+.hp-winter .lg-header::after {
+  top: 0;
+  right: 0;
+  width: clamp(140px, 15vw, 238px);
+  aspect-ratio: 3 / 2;
+  background: url("./assets/new-year-spruce.webp?inline") right top / contain no-repeat;
+}
+.hp-winter .lg-header__content { position: relative; }
+
+.hp-snowfall {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  pointer-events: none;
+}
+.hp-snowfall i {
+  position: absolute;
+  top: -8px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 2px #759eab;
+  animation: hp-snow-fall linear infinite;
+}
+@keyframes hp-snow-fall {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(var(--snow-drift), calc(100vh + 16px), 0); }
+}
+
+.hp-snow-switch {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  cursor: pointer;
+  font: 20px/1 var(--font-sans);
+}
+.hp-snow-switch[aria-pressed="true"] { color: #155e67; background: #e2f2ef; }
+[data-theme="dark"] .hp-snow-switch[aria-pressed="true"] { color: #c1e6e5; background: #203b41; }
+.hp-snow-switch:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+@media (max-width: 1024px) and (min-width: 769px) {
+  .hp-winter .lg-header { padding-inline: 8px 90px; }
+  .hp-winter .lg-header__content { padding-inline: 12px; }
+  .hp-winter .lg-header::after { width: 100px; }
+}
+@media (max-width: 768px) {
+  .hp-winter .lg-header { padding-right: var(--lg-space-lg); }
+  .hp-winter .lg-header__right { gap: 10px; }
+  .hp-winter .lg-header__right > svg { width: clamp(136px, 42vw, 198px); height: auto; }
+  .hp-winter .ds-theme__opt svg { width: 16px; height: 16px; }
+  .hp-winter .lg-header::after { width: clamp(72px, 23vw, 144px); }
+  .hp-snowfall i:nth-child(n + 17) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hp-snowfall, .hp-snow-switch { display: none; }
+  .hp-snowfall i { animation: none; }
+}

@@ -1,11 +1,12 @@
 // HomePage.jsx
-import { useEffect, useState, useCallback, useMemo, memo } from "react";
+import { type CSSProperties, useEffect, useState, useCallback, useMemo, memo } from "react";
 import HomeNotifications from "../components/HomeNotifications";
 import GamesMenu from "../components/GamesMenu";
 import ThemeToggle from "../components/ThemeToggle";
 import { Link } from "react-router-dom";
 import { warmUpEngine } from "./PdfToPptx/engineAssets";
 import "./HomePage.css";
+import "./HomeWinter.css";
 
 // ⬇️ ССЫЛКА НА ОПРОС CSI (удовлетворённость проектом).
 // Вставьте сюда реальный URL опроса — используется и в кнопке «Опрос»
@@ -23,6 +24,23 @@ const AnimatedBackground = memo(() => (
     <div className="lg-orb lg-orb--4" />
     <div className="lg-orb lg-orb--5" />
     <div className="lg-noise" />
+  </div>
+));
+
+// Разные траектории и фазы без случайных значений при каждом рендере.
+const snowflakes = Array.from({ length: 32 }, (_, i) => ({
+  left: `${(i * 37 + 3) % 100}%`,
+  width: 2 + i % 4,
+  height: 2 + i % 4,
+  opacity: 0.32 + (i % 5) * 0.1,
+  animationDuration: `${13 + (i * 7) % 15}s`,
+  animationDelay: `-${(i * 3.71) % (13 + (i * 7) % 15)}s`,
+  "--snow-drift": `${(i % 7 - 3) * 12}px`,
+} satisfies CSSProperties & { "--snow-drift": string }));
+
+const Snowfall = memo(() => (
+  <div className="hp-snowfall" aria-hidden="true">
+    {snowflakes.map((style, i) => <i key={i} style={style} />)}
   </div>
 ));
 
@@ -981,6 +999,11 @@ const ListLayout = memo(() => (
 
 // ─── Главная страница ───
 const HomePage = () => {
+  const [snow, setSnow] = useState(() => localStorage.getItem("hp-snow") !== "off");
+  function toggleSnow() {
+    setSnow(!snow);
+    localStorage.setItem("hp-snow", snow ? "off" : "on");
+  }
   const [layout, setLayout] = useState<string>(
     () => localStorage.getItem("hp-layout") || "menu",
   );
@@ -1005,8 +1028,9 @@ const HomePage = () => {
   }, []);
 
   return (
-    <div className="lg-page">
+    <div className="lg-page hp-winter">
       <AnimatedBackground />
+      {snow && <Snowfall />}
 
       {/* ─── Header ─── */}
       <header className="lg-header">
@@ -1022,6 +1046,10 @@ const HomePage = () => {
           {/* <LayoutSwitcher value={layout} onChange={changeLayout} /> */}
 
           <div className="lg-header__right">
+            <button type="button" className="hp-snow-switch" aria-label="Снег" aria-pressed={snow}
+              title={snow ? "Выключить снег" : "Включить снег"} onClick={toggleSnow}>
+              <span aria-hidden="true">❄</span>
+            </button>
             <ThemeToggle />
             <svg
               width="auto"
