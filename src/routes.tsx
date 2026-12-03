@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
 import Home from "./pages/HomePage";
 import WorkplaceCompare from "./pages/WorkplaceCompare/WorkplaceCompare";
@@ -19,6 +20,9 @@ import ChessGame from "./pages/Chess/ChessGame";
 import CheckersGame from "./pages/Checkers/CheckersGame";
 import ChessLessons from "./pages/ChessLessons/ChessLessons";
 
+const LandingBuilder = lazy(() => import("./pages/HtmlStudio/landing/LandingBuilder"));
+const SharedLanding = lazy(() => import("./pages/HtmlStudio/landing/SharedLanding"));
+
 const RootRoutes = () => {
   return (
     <Routes>
@@ -38,6 +42,8 @@ const RootRoutes = () => {
       <Route path="/PdfToPptx" element={<PdfToPptx />} />
       <Route path="/PptxRestyle" element={<PptxRestyle />} />
       <Route path="/HtmlStudio" element={<HtmlStudio />} />
+      <Route path="/HtmlStudio/landing" element={<Suspense fallback={<p role="status">Загрузка конструктора…</p>}><LandingBuilder /></Suspense>} />
+      <Route path="/landing/:payload?" element={<Suspense fallback={<p role="status">Загрузка страницы…</p>}><SharedLanding /></Suspense>} />
       <Route path="/SlideGraphics" element={<SlideGraphics />} />
       <Route path="/SnakeGame" element={<SnakeGame />} />
       <Route path="/Chess" element={<ChessGame />} />
