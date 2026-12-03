@@ -3,9 +3,9 @@ import { Icon } from "../../ChartCraft/components/icons";
 import { openPresentation, PresentationError, type Presentation } from "../core/presentation";
 import cover from "../assets/product-review.png?inline";
 
-type Props = { previous: Presentation | null; dirty: boolean; onOpen: (deck: Presentation, initialObject?: string) => void; onResume: () => void };
+type Props = { previous: Presentation | null; dirty: boolean; onOpen: (deck: Presentation, initialObject?: string) => void; onLibrary: () => void; onResume: () => void };
 
-export default function PresentationStart({ previous, dirty, onOpen, onResume }: Props) {
+export default function PresentationStart({ previous, dirty, onOpen, onResume, onLibrary }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -42,6 +42,7 @@ export default function PresentationStart({ previous, dirty, onOpen, onResume }:
           <button className={previous ? "pw-quiet" : "pw-primary"} disabled={busy} onClick={() => input.current?.click()}>
             <Icon name="folder" />{busy ? "Открываем…" : previous ? "Другой файл" : "Открыть PPTX"}
           </button>
+          <button className="pw-quiet" onClick={onLibrary} disabled={busy}>Шаблоны команды</button>
           {!previous && <button className="pw-quiet" disabled={busy} onClick={() => void open()}>Попробовать на примере <span aria-hidden="true">→</span></button>}
         </div>
         <input ref={input} type="file" hidden accept=".pptx" aria-label="Файл PowerPoint" onChange={e => {

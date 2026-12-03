@@ -45,12 +45,14 @@ const empty: SlideEdit[] = [];
 const emptyPhotos: HTMLImageElement[] = [];
 const countForm = (n: number, a: string, b: string, c: string) =>
   n % 100 >= 11 && n % 100 <= 14 ? c : n % 10 === 1 ? a : n % 10 >= 2 && n % 10 <= 4 ? b : c;
-type Props = { deck: Presentation; initialObject?: string; active: boolean; onBack: () => void; onDirty: (dirty: boolean) => void };
+type Props = { deck: Presentation; initialObject?: string; insertedAt?: number; onLibrary: () => void; active: boolean; onBack: () => void; onDirty: (dirty: boolean) => void };
 
-export default function PresentationEditor({ deck, initialObject, active, onBack, onDirty }: Props) {
+export default function PresentationEditor({ deck, initialObject, insertedAt, onLibrary, active, onBack, onDirty }: Props) {
   const [state, dispatch] = useReducer(history, { past: [], now: empty, future: [] });
   const [saved, setSaved] = useState<SlideEdit[]>(empty);
-  const [index, setIndex] = useState(0);
+  const [savedFile, setSavedFile] = useState<File | null>(null);
+  const structuralChange = insertedAt !== undefined && savedFile !== deck.file;
+  const [index, setIndex] = useState(insertedAt ?? 0);
   const [selected, setSelected] = useState<string | null>(initialObject ?? null);
   const [picker, setPicker] = useState(false);
   const [before, setBefore] = useState(false);
@@ -75,7 +77,10 @@ export default function PresentationEditor({ deck, initialObject, active, onBack
   const showObjects = !isPicker && !object && !graphic;
   const changesCount = state.now.length;
 
-  useEffect(() => { onDirty(changesCount > 0 && state.now !== saved); }, [changesCount, state.now, saved, onDirty]);
+  useEffect(() => {
+    if (insertedAt !== undefined) { setIndex(insertedAt); setSelected(null); setPicker(false); setBefore(false); }
+  }, [deck.file, insertedAt]);
+  useEffect(() => { onDirty(structuralChange || state.now !== saved); }, [structuralChange, state.now, saved, onDirty]);
   useEffect(() => () => exportController.current?.abort(), [active]);
   useEffect(() => {
     if (active) { window.scrollTo(0, 0); name.current?.focus({ preventScroll: true }); }
@@ -164,7 +169,7 @@ export default function PresentationEditor({ deck, initialObject, active, onBack
       const output = await exportPresentation(deck, state.now, controller.signal, setSaveProgress);
       controller.signal.throwIfAborted();
       download(output, deck.file.name.replace(/(?: — с правками)?\.pptx$/i, " — с правками.pptx"));
-      setSaved(state.now);
+      setSaved(state.now); setSavedFile(deck.file);
     } catch {
       if (!controller.signal.aborted) setError("Не удалось сохранить презентацию. Попробуйте скачать её ещё раз.");
     } finally { exportController.current = null; setSaveProgress(null); }
@@ -191,7 +196,8 @@ export default function PresentationEditor({ deck, initialObject, active, onBack
         <div><button className="pw-link" onClick={onBack}>← К каталогу</button><h2 ref={name} tabIndex={-1} title={deck.file.name}>{deck.file.name}</h2></div>
       </div>
       <div className="pw-file-actions">
-        <small role="status">{changesCount ? (saved === state.now ? "Копия скачана" : `${changesCount} ${countForm(changesCount, "правка", "правки", "правок")}`) : "Без правок"}</small>
+        <button className="pw-secondary" onClick={onLibrary} disabled={saveProgress !== null}>Шаблоны команды</button>
+        <small role="status">{structuralChange ? "Добавлены слайды" : changesCount ? (saved === state.now ? "Копия скачана" : `${changesCount} ${countForm(changesCount, "правка", "правки", "правок")}`) : savedFile === deck.file ? "Копия скачана" : "Без правок"}</small>
         <div className="pw-history">
           <button aria-label="Отменить правку" title="Отменить (Ctrl/⌘ Z)" disabled={!state.past.length} onClick={() => travel("undo")}><Icon name="undo" size={17} /></button>
           <button aria-label="Повторить правку" title="Повторить (Ctrl/⌘ Shift Z)" disabled={!state.future.length} onClick={() => travel("redo")}><Icon name="redo" size={17} /></button>

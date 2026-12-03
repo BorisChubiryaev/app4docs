@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import PageShell from "../../components/PageShell";
 import InstructionsModalShell from "../../components/InstructionsModal";
 import PresentationEditor from "./components/PresentationEditor";
+import TeamLibrary from "./team/TeamLibrary";
 import PresentationStart from "./presentation/PresentationStart";
 import Thumb from "./components/TemplateThumb";
 import { loadPhoto, type Presentation } from "./core/presentation";
@@ -72,8 +73,8 @@ const BACKDROP: Record<Backdrop, string> = { light: "#eceef3", dark: "#16181f" }
 // ── Страница ──
 
 const SlideGraphics: React.FC = () => {
-  const [view, setView] = useState<"catalog" | "editor" | "presentation">("catalog");
-  const [project, setProject] = useState<{ deck: Presentation; initialObject?: string } | null>(null);
+  const [view, setView] = useState<"catalog" | "editor" | "presentation" | "team">("catalog");
+  const [project, setProject] = useState<{ deck: Presentation; initialObject?: string; insertedAt?: number } | null>(null);
   const deck = project?.deck ?? null;
   const [deckDirty, setDeckDirty] = useState(false);
   const [session, setSession] = useState(0);
@@ -369,6 +370,18 @@ const SlideGraphics: React.FC = () => {
   const previewDark = transparent ? stageBackdrop === "dark" : isDark(baseColor(scene, tpl) ?? "#ffffff");
   const fmtLabel = FORMATS.find((x) => x[0] === format)![1];
 
+  function openProject(file: Presentation, initialObject?: string) {
+    catalogCard.current = null;
+    setProject({ deck: file, initialObject });
+    setDeckDirty(false);
+    setSession(n => n + 1);
+    setView("presentation");
+  }
+  const [libraryBack, setLibraryBack] = useState<"catalog" | "presentation">("catalog");
+  function team(from: "catalog" | "presentation") {
+    setLibraryBack(from); setView("team");
+  }
+
   const renderCard = (t: Template) => (
     <button key={t.id} id={`sg-card-${t.id}`} className="sg-card ds-card" onClick={() => open(t.id)} onMouseEnter={() => setHovered(t.id)} onMouseLeave={() => setHovered(null)} onFocus={() => setHovered(t.id)} onBlur={() => setHovered(null)}>
       <div className="sg-card__pic" aria-hidden="true">
@@ -387,12 +400,14 @@ const SlideGraphics: React.FC = () => {
 
   return (
     <PageShell title="Графика для слайдов" width={1440} onShowInstructions={() => setShowHelp(true)}>
-      {deck && <PresentationEditor key={session} deck={deck} initialObject={project?.initialObject} active={view === "presentation"} onBack={() => setView("catalog")} onDirty={setDeckDirty} />}
-      {view === "presentation" ? null : view === "catalog" ? (
+      {deck && <PresentationEditor key={session} deck={deck} initialObject={project?.initialObject} insertedAt={project?.insertedAt} onLibrary={() => team("presentation")} active={view === "presentation"} onBack={() => setView("catalog")} onDirty={setDeckDirty} />}
+      {view === "team" ? <TeamLibrary target={deck} dirty={deckDirty} onOpen={openProject} onBack={() => setView(libraryBack)}
+        onInsert={(next, insertedAt) => { setProject({ deck: next, insertedAt }); setView("presentation"); }} />
+      : view === "presentation" ? null : view === "catalog" ? (
         <div className="sg-studio sg-catalog">
           <PresentationStart previous={deck} dirty={deckDirty}
             onResume={() => setView("presentation")}
-            onOpen={(file, initialObject) => { catalogCard.current = null; setProject({ deck: file, initialObject }); setDeckDirty(false); setSession(n => n + 1); setView("presentation"); }} />
+            onOpen={openProject} onLibrary={() => team("catalog")} />
           <section className="sg-library-tools">
             <h2 className="ds-section-title sg-section-head">Создать отдельную графику</h2>
             <section className="ds-panel sg-filters" aria-label="Поиск и фильтры">

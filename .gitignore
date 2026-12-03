@@ -38,3 +38,7 @@ scripts/*.mjs
 !scripts/vendor-pdf2pptx.mjs
 !scripts/vendor-ocr.mjs
 !scripts/vendor-aibg.mjs
+
+# Каталог и оригиналы для внутреннего размещения
+/public/team-templates.json
+/public/team-templates/

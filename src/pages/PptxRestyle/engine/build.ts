@@ -1,8 +1,9 @@
+import { Copier } from "./copyParts";
 // Сборка: шаблон без слайдов-примеров + слайды исходных презентаций,
 // перенесённые на фон шаблона и перекрашенные под него.
 import { colorChild, resolveColor, rgbToHex, hexToRgb, type ColorCtx } from "./color";
 import { loadDeck, type Deck, type SlideInfo } from "./deck";
-import { Pkg, RT, relIs, baseOf, dirOf, relsPathOf, type Rel } from "./pkg";
+import { Pkg, RT, relIs, relsPathOf, type Rel } from "./pkg";
 import { ColorMapper, bodySizeOf, collectColors, placeTitle, restyleTree, type RestyleOptions } from "./restyle";
 import { biggestText, findTitle, hasText, maxSize, placedShapes, shapesIn } from "./shapes";
 import { RPR_ORDER, materializeBody, materializeText, phOf, setOrdered } from "./styles";
@@ -126,51 +127,6 @@ async function clearSlides(dst: Pkg) {
   // Разделы и произвольные показы шаблона ссылались на удалённые слайды
   for (const ext of desc(pres, "ext", NS.p)) if (desc(ext, "sectionLst", "*").length) removeEl(ext);
   removeEl(pres.getElementsByTagNameNS(NS.p, "custShowLst")[0]);
-}
-
-class Copier {
-  private memo = new Map<string, string>();
-  constructor(
-    private src: Pkg,
-    private dst: Pkg,
-    private tag: string,
-    private onChart: (part: string, doc: Document) => void,
-  ) {}
-
-  /** Скопировать часть со всеми её связями; вернуть новый путь. */
-  async copy(part: string): Promise<string> {
-    const hit = this.memo.get(part);
-    if (hit) return hit;
-    const dir = dirOf(part);
-    const base = baseOf(part);
-    const dot = base.lastIndexOf(".");
-    const stem = (dot > 0 ? base.slice(0, dot) : base).replace(/\d+$/, "");
-    const ext = dot > 0 ? base.slice(dot + 1) : "bin";
-    const name = this.dst.freeName(dir, `${stem}${this.tag}_`, ext);
-    this.memo.set(part, name);
-    const ct = this.src.contentType(part);
-    const isXml = /\.(xml|rels)$/i.test(part);
-    if (isXml) {
-      const doc = parseXml(serializeXml(await this.src.xml(part)));
-      if (ct?.includes("drawingml.chart+xml")) this.onChart(name, doc);
-      this.dst.setXml(name, doc);
-    } else this.dst.setBytes(name, await this.src.bytes(part));
-    if (ct) {
-      const srcDefault = this.src.hasDefault(ext) && !isXml;
-      if (srcDefault) this.dst.addDefault(ext, ct);
-      else this.dst.setOverride(name, ct);
-    }
-    const rels = await this.src.rels(part);
-    if (rels.length) {
-      const out: Rel[] = [];
-      for (const r of rels) {
-        if (r.external) out.push(r);
-        else if (this.src.has(r.abs)) out.push({ ...r, abs: await this.copy(r.abs) });
-      }
-      this.dst.setRels(name, out);
-    }
-    return name;
-  }
 }
 
 /** Цвета текста и линий диаграммы — под фон шаблона. */
