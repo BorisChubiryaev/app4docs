@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import PageShell from "../../components/PageShell";
 import InstructionsModalShell from "../../components/InstructionsModal";
 import ElementPanel from "./components/ElementPanel";
@@ -556,10 +557,14 @@ const HtmlStudio: React.FC = () => {
     return (
       <PageShell
         title="HTML-редактор"
-        subtitle="Правьте страницы, которые сгенерировал ИИ: тексты, таблицы, данные графиков, цвета — без знания HTML"
+        subtitle="Откройте готовый HTML или соберите лендинг из блоков"
         onShowInstructions={() => setShowHelp(true)}
         width={1320}
       >
+        <section className="hs-landing-entry ds-panel">
+          <div><h2>Конструктор лендингов</h2><p>Создайте страницу и поделитесь ссылкой с коллегами в Sigma или Alpha.</p></div>
+          <Link className="btn-primary" to="/HtmlStudio/landing">Собрать из блоков</Link>
+        </section>
         <div
           className={`hs-start ${drag ? "is-over" : ""}`}
           onDragOver={(e) => {
